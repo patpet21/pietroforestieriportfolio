@@ -44,7 +44,7 @@ function policy(env){
  // Optional recurring consultation windows, New York local time.
  // A slot must satisfy this policy AND the real Google Calendar free/busy checks.
  const windows=String(env.BOOKING_DAILY_WINDOWS||'').split(';').map(value=>value.trim()).filter(Boolean).map(value=>{
-  const match=/^([0-6])@([01]\\d|2[0-3]):([0-5]\\d)-([01]\\d|2[0-3]):([0-5]\\d)$/.exec(value);
+  const match=/^([0-6])@([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
   if(!match)throw Error('Invalid booking daily window');
   const start=Number(match[2])*60+Number(match[3]);
   const end=Number(match[4])*60+Number(match[5]);
