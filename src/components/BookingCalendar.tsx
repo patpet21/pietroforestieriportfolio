@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
-import {Link} from 'react-router-dom';
+import {Link,useLocation} from 'react-router-dom';
 import {ArrowLeft,ArrowRight,ArrowUpRight,CalendarCheck,CalendarDays,Check,CheckCircle2,ChevronDown,Clock3,Globe2,Link2,LoaderCircle,RefreshCcw,ShieldCheck,Video} from 'lucide-react';
 import './BookingCalendar.css';
 
@@ -37,6 +37,10 @@ const hourRows=(a:number,b:number)=>Array.from({length:Math.max(0,(b-a)*2)},(_,i
 const clock=(mins:number)=>String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
 
 export default function BookingCalendar(){
+ const {search}=useLocation();
+ const topic=new URLSearchParams(search).get('topic')||'';
+ const contextualTopics:Record<string,string>={retail:'Retail daily operations and reporting',process:'Manual processes and repetitive work',projects:'Project and vendor coordination',digital:'Disconnected tools and workflow automation',office:'Office workflows and customer requests',automation:'AI and workflow automation'};
+ const prefilledTopic=contextualTopics[topic]||'';
  const duration=30;
  const [zone,setZone]=useState<string>(calendarZone);
  const [week,setWeek]=useState(initialWeek);
@@ -118,7 +122,7 @@ export default function BookingCalendar(){
   <div className="pfc-topbar"><span className="pfc-booking-url"><Link2 size={14}/> PIETRO FORESTIERI / BOOK A CALL</span><span className="pfc-topbar-right"><ShieldCheck size={14}/> GOOGLE CALENDAR AVAILABILITY</span></div>
   <div className="pfc-layout">
    <aside className="pfc-info">
-    <div className="pfc-identity"><img src="https://i.ibb.co/vvqkpWh8/trigosatconsulting.png" alt="Trigosat Consulting" onError={e=>{e.currentTarget.style.display='none';}}/><div><strong>Pietro Forestieri</strong><small>Project Management · AI · Real Estate</small><span><i/> Based in New York City</span></div></div>
+    <div className="pfc-identity"><div><strong>Pietro Forestieri</strong><small>Project Management · AI · Real Estate</small><span><i/> Based in New York City</span></div></div>
     <div className="pfc-intro"><small>COMPLIMENTARY ONLINE CONSULTATION</small><h1>Your free consultation<span>.</span></h1><p>Tell me what you're building or where your business needs better systems. We'll explore practical next steps together — with no obligation.</p></div>
     <div className="pfc-config"><span className="pfc-duration-title">CALL DURATION</span><div className="pfc-duration-fixed"><Clock3 size={18}/> <strong>30 MINUTES</strong><span>COMPLIMENTARY</span></div></div>
     <div className="pfc-config"><label htmlFor="pfc-timezone">SHOW TIMES IN</label><div className="pfc-zone-select"><Globe2 size={18}/><select id="pfc-timezone" value={zone} onChange={e=>setZone(e.target.value)}>{zones.map(item=><option value={item.id} key={item.id}>{zoneLabel(item.id)}</option>)}</select><ChevronDown size={17}/></div></div>
@@ -174,7 +178,7 @@ export default function BookingCalendar(){
     {status==='error'&&<div className="pfc-system-note is-error" role="alert"><div><strong>Calendar currently unavailable</strong><p>{feedback} <Link to="/contact">Send a message instead.</Link></p></div></div>}
     {status==='ready'&&!selected&&!confirmed&&<p className="pfc-calendar-hint"><CheckCircle2 size={16}/> Only available slots are selectable. Select a time to continue.</p>}
     {selected&&<div className="pfc-confirm-card" id="pfc-confirm-form"><div className="pfc-confirm-head"><div><small>STEP 02 / YOUR DETAILS</small><strong>{readable(selected.start,zone)} · {duration} min</strong></div><button onClick={()=>setSelected(null)} type="button" aria-label="Cancel selected time">Change time</button></div>
-      <form onSubmit={onConfirm}><div className="pfc-fields"><label>YOUR NAME<input name="name" autoComplete="name" required maxLength={100}/></label><label>EMAIL ADDRESS<input name="email" type="email" autoComplete="email" required maxLength={200}/></label><label>COMPANY (OPTIONAL)<input name="company" autoComplete="organization" maxLength={120}/></label><label>TOPIC (OPTIONAL)<input name="notes" placeholder="What would you like to discuss?" maxLength={800}/></label></div><div className="pfc-trap" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div><p className="pfc-privacy">Your details are used to arrange this call and are stored with the calendar event. Read the <Link to="/privacy">Privacy Policy</Link> and <Link to="/terms">Terms of Use</Link>.</p><button type="submit" className="pfc-book-cta" disabled={sending}>{sending?<><LoaderCircle className="pfc-spin" size={17}/> Confirming...</>:<>CONFIRM INTRO CALL <ArrowUpRight size={18}/></>}</button></form>
+      <form onSubmit={onConfirm}><div className="pfc-fields"><label>YOUR NAME<input name="name" autoComplete="name" required maxLength={100}/></label><label>EMAIL ADDRESS<input name="email" type="email" autoComplete="email" required maxLength={200}/></label><label>COMPANY (OPTIONAL)<input name="company" autoComplete="organization" maxLength={120}/></label><label>TOPIC (OPTIONAL)<input key={topic} name="notes" defaultValue={prefilledTopic} placeholder="What would you like to discuss?" maxLength={800}/></label></div><div className="pfc-trap" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div><p className="pfc-privacy">Your details are used to arrange this call and are stored with the calendar event. Read the <Link to="/privacy">Privacy Policy</Link> and <Link to="/terms">Terms of Use</Link>.</p><button type="submit" className="pfc-book-cta" disabled={sending}>{sending?<><LoaderCircle className="pfc-spin" size={17}/> Confirming...</>:<>CONFIRM INTRO CALL <ArrowUpRight size={18}/></>}</button></form>
     </div>}
     {confirmed&&<div className="pfc-booking-success" role="status"><CalendarCheck size={29}/><div><strong>Appointment confirmed</strong><p>{readable(confirmed.start,zone)} · {duration} minutes.</p>
      {confirmedMeet?<a className="pfc-meet-link" href={confirmedMeet} rel="noopener noreferrer" target="_blank"><Video size={18}/> JOIN GOOGLE MEET <ArrowUpRight size={16}/></a>:<p>Google Meet setup is pending. Video details will be arranged separately.</p>}
