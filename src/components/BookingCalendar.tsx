@@ -1,3 +1,4 @@
+import {trackAcquisition} from '../utils/acquisitionAnalytics';
 import {useEffect,useMemo,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {ArrowLeft,ArrowRight,ArrowUpRight,CalendarCheck,CalendarDays,Check,CheckCircle2,ChevronDown,Clock3,Globe2,Link2,LoaderCircle,RefreshCcw,ShieldCheck,Video} from 'lucide-react';
@@ -92,6 +93,7 @@ export default function BookingCalendar(){
     if(response.status===409){setSelected(null);setRefresh(v=>v+1);}
     return;
    }
+   trackAcquisition('booking_confirmed',{section:'booking'});
    setConfirmed(selected);setConfirmedMeet(typeof result.meetUrl==='string'?result.meetUrl:'');
    setNotificationsQueued(result.notificationQueued===true);
    setSelected(null);form.reset();
@@ -145,7 +147,7 @@ export default function BookingCalendar(){
        {status==='ready'&&mobileSlots.length===0&&<div className="pfc-mobile-empty">No availability on this date. Choose another day above.</div>}
        {status==='ready'&&mobileSlots.map(slot=><button type="button" key={slot.start} disabled={!slot.available}
         className={'pfc-mobile-slot'+(slot.available?' is-free':' is-busy')+(selected?.start===slot.start?' is-selected':'')}
-        onClick={()=>{setSelected(slot);setConfirmed(null);setFeedback('');}}
+        onClick={()=>{trackAcquisition('booking_slot_selected',{section:'booking'});setSelected(slot);setConfirmed(null);setFeedback('');}}
         aria-label={(slot.available?'Select ':slot.reserved?'Reserved: ':'Busy: ')+readable(slot.start,zone)}
         aria-pressed={selected?.start===slot.start}>
         <Clock3 size={15}/><span>{timeLabel(slot.start,zone)}</span><small>{slot.available?'30 MIN':slot.reserved?'RESERVED':'BUSY'}</small>
@@ -166,7 +168,7 @@ export default function BookingCalendar(){
         const busy=slot&&!slot.available;
         const possible=slot?.available&&status==='ready';
         return <div className="pfc-slot-container" key={day+'-'+min}>
-         <button type="button" disabled={!possible} title={possible?readable(slot.start,zone):busy?(slot.reserved?'Reserved working time':'Busy / unavailable'):'Not available'} aria-label={(possible?'Book ':'Unavailable: ')+day+' '+clock(min)} aria-pressed={active} onClick={()=>{if(slot){setSelected(slot);setConfirmed(null);setFeedback('');}}} className={'pfc-time-slot'+(possible?' is-free':' is-unavailable')+(active?' is-selected':'')}>
+         <button type="button" disabled={!possible} title={possible?readable(slot.start,zone):busy?(slot.reserved?'Reserved working time':'Busy / unavailable'):'Not available'} aria-label={(possible?'Book ':'Unavailable: ')+day+' '+clock(min)} aria-pressed={active} onClick={()=>{if(slot){trackAcquisition('booking_slot_selected',{section:'booking'});setSelected(slot);setConfirmed(null);setFeedback('');}}} className={'pfc-time-slot'+(possible?' is-free':' is-unavailable')+(active?' is-selected':'')}>
           {status==='loading'?<span className="pfc-skeleton"/>:possible?<>{timeLabel(slot.start,zone)}</>:busy?<span className="pfc-busy">{slot.reserved?'Reserved':'Busy'}</span>:<span className="pfc-dash">—</span>}
          </button>
         </div>;
