@@ -27,6 +27,10 @@ BOOKING_END_HOUR = "17"
 BOOKING_WEEKDAYS = "1,2,3,4,5"
 BOOKING_MIN_NOTICE_HOURS = "24"
 BOOKING_WINDOW_DAYS = "45"
+# Limited real consultation availability (New York time). This does not fabricate
+# client meetings: only these slots are bookable, subject to Google free/busy.
+# Format: weekday@HH:MM-HH:MM separated by semicolons (Mon=1 ... Sun=0).
+BOOKING_DAILY_WINDOWS = "1@10:00-11:00;2@14:00-15:00;3@10:00-11:00;4@14:00-15:00;5@10:00-11:00"
 # OAuth is connected: queue branded Gmail confirmation and 15-minute reminder for new bookings.
 EMAIL_NOTIFICATIONS_ENABLED = "true"
 
