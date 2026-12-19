@@ -53,13 +53,20 @@ const steps = [
 ];
 
 const questions = [
-  {q:'Who can you help?',a:'I work with independent professionals who want practical one-to-one support, and small businesses or project teams that need clearer processes, coordination or digital improvements. We first check whether the request matches my experience.'},
-  {q:'Can you show me how to use AI on my own work?',a:'Yes. One-to-one support can focus on your actual documents, emails, project tasks and digital tools, with practical guidance rather than a generic software course. We agree on the scope before starting.'},
-  {q:'Do I need to have a specific project in mind?',a:'No. You can start with a recurring problem, a process that could run better or an idea you have not yet structured. The first step is to understand the situation before recommending an approach.'},
-  {q:'Can you coordinate outside vendors or technical specialists?',a:'Depending on the scope, I can help organize requirements, communication, priorities and follow-ups with your existing providers. Specialist work stays with appropriately qualified professionals.'},
-  {q:'Can we work remotely or on-site?',a:'Remote coordination can work well for many projects. On-site support in the New York City area can be discussed based on the activity, timing and availability.'},
-  {q:'Is this consulting or hands-on implementation support?',a:'It can involve analysis, planning, practical setup and coordination, depending on what is needed. We agree on the scope and responsibilities before moving ahead.'},
-  {q:'What happens during the first conversation?',a:'We discuss what is happening today, who is involved, what you would like to change and whether I can help. If there is a fit, we identify a sensible next step and then define the scope separately. No obligation or guaranteed outcome.'}
+  {q:"What happens in the free introductory call?",a:"The online introductory consultation is 30 minutes, with no obligation. We discuss your current tools, the people involved and one business problem you would like to improve. We do not promise an assessment or solution during this call."},
+  {q:"Is the workflow assessment included in the free call?",a:"No. A detailed workflow assessment is a separate paid engagement only if we agree there is a fit. Its tasks, deliverables and price are agreed before work starts."},
+  {q:"How much do the assessment and implementation cost?",a:"There is no universal price. Costs depend on the number of processes, system access, coordination needs and technical complexity. Any paid scope and fee are agreed upfront."},
+  {q:"What might I receive from an assessment?",a:"Depending on the agreed scope, a process map, list of bottlenecks, feasibility findings and a prioritized improvement plan. Specific deliverables are confirmed before the assessment."},
+  {q:"What happens after the assessment?",a:"We review options, who needs to be involved, dependencies, realistic timing and costs. Implementation is a separate decision, not automatic or required."},
+  {q:"How long does a project take?",a:"It depends on the process, available information, third-party systems and approvals. We agree on a schedule for any paid project after reviewing its scope."},
+  {q:"What kinds of businesses are a good fit?",a:"I am initially focused on NYC independent retail operations, particularly recurring reporting, vendor coordination and disconnected systems. I also consider hospitality, office and other project-support needs where my experience is relevant."},
+  {q:"Do I have to replace the software I already use?",a:"Not necessarily. I start by reviewing your existing tools. We evaluate what can be simplified or connected, subject to available integrations and permissions, before considering replacements."},
+  {q:"Can you integrate my POS, spreadsheets or other tools?",a:"We can explore available exports, APIs and existing workflows. A live integration is never guaranteed until permissions, technical feasibility and data quality have been checked."},
+  {q:"Can you coordinate with external vendors or specialists?",a:"Depending on the agreed scope, I can help organize requirements, communication, responsibilities and follow-ups. Work requiring specialist credentials stays with appropriately qualified professionals."},
+  {q:"Can you work remotely or visit my location?",a:"The introductory consultation is online. Many assessment and coordination tasks can be remote; possible on-site activities in New York City depend on the project and availability."},
+  {q:"How are confidential business and customer data handled?",a:"Do not share passwords, sensitive customer records or internal financial data in the introductory form. Before accessing live systems, we should agree on permissions, confidentiality, data minimization and responsibilities."},
+  {q:"What if no available appointment works for me?",a:"Email trigosatconsulting@gmail.com with your preferred day and time. We can discuss alternatives, subject to availability."},
+  {q:"Do I need to understand AI or write a technical brief?",a:"No. Describe the recurring problem, who is involved and the tools you already use. We decide together whether AI, a simple workflow change or another approach is appropriate."}
 ];
 
 export function CommercialLead(){
