@@ -1,220 +1,65 @@
-import {useState} from 'react';
-import type {LucideIcon} from 'lucide-react';
-import {
-  ArrowRight, Bot, BrainCircuit, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight,
-  CircleCheck, ClipboardList, ListChecks, Mail, MessageCircleMore, Mic,
-  ShieldCheck, Sparkles, UserRoundCheck, Workflow
-} from 'lucide-react';
-import './PersonalAIAssistant.css';
+import {useEffect,useState} from 'react';
+import {ArrowRight,CheckCircle2,Clock3,Database,Mail,CalendarDays,FileBarChart2,ShieldCheck,Sparkles,Workflow,Zap,Play,RotateCcw,ClipboardList,MessageCircleMore} from 'lucide-react';
+import {Link} from 'react-router-dom';
+import './AutomationExperience.css';
 
-/**
- * Interactive, illustrative product-story section.
- * No accounts, AI model, calendar, email or tasks are connected in this demo.
- * Changes are visual state only; external actions require explicit authorization
- * in any real implementation.
- */
-type AssistantStep = {
-  number:string;
-  role:string;
-  nodeTitle:string;
-  nodeDetail:string;
-  panelTitle:string;
-  subtitle:string;
-  description:string;
-  incoming:string;
-  action:string;
-  output:string;
-  reassurance:string;
-  icon:LucideIcon;
-};
-
-const exampleRequest = 'Schedule a meeting with Alex on Friday at 11, prepare a confirmation email and remind me to follow up on Thursday.';
-
-const steps:AssistantStep[] = [
-  {
-    number:'01',role:'TALK OR TYPE',nodeTitle:'Ask naturally',nodeDetail:'Your words are the starting point',
-    panelTitle:'Just ask in your own words.',subtitle:'No complicated commands to learn.',
-    description:'Describe what you need as naturally as you would tell a colleague. A practical assistant can begin with a typed or spoken request.',
-    incoming:exampleRequest,action:'Capture the request and identify the information needed to move forward.',
-    output:'One request covering a meeting, an email and a reminder.',
-    reassurance:'The assistant starts with your request, not unlimited access to your data.',icon:MessageCircleMore
-  },
-  {
-    number:'02',role:'AI UNDERSTANDS',nodeTitle:'Intent + context',nodeDetail:'Understand what needs doing',
-    panelTitle:'AI understands and organizes.',subtitle:'A practical assistant — not just a chatbot.',
-    description:'It interprets your request, identifies the tasks, gathers the relevant context when permitted and prepares a suggested next step for your review.',
-    incoming:exampleRequest,action:'Recognize the meeting, email and reminder actions, then prepare them inside a proposed workflow.',
-    output:'Meeting draft · confirmation email · follow-up reminder',
-    reassurance:'External actions happen only after approval.',icon:BrainCircuit
-  },
-  {
-    number:'03',role:'YOUR TOOLS',nodeTitle:'Calendar · email · tasks',nodeDetail:'Connect the tools you already use',
-    panelTitle:'Your tools work together.',subtitle:'Connect only what you choose.',
-    description:'A configured assistant can work with authorized tools like calendars, email and task lists instead of making you copy information from app to app.',
-    incoming:'A meeting request and access to the specific tools you authorize.',
-    action:'Check permitted calendar information and prepare an email and reminder in the appropriate tools.',
-    output:'Availability check · email draft · reminder proposal',
-    reassurance:'Connections and permissions are agreed before any account access.',icon:CalendarDays
-  },
-  {
-    number:'04',role:'ACTION PLAN',nodeTitle:'Drafts next steps',nodeDetail:'Review-ready actions',
-    panelTitle:'A clear plan appears.',subtitle:'One request becomes organized next steps.',
-    description:'The assistant separates proposed actions into clear items. You can see what it wants to create, change or send before anything happens.',
-    incoming:'The interpreted request and available tool information.',
-    action:'Prepare meeting details, a confirmation message and a dated follow-up action.',
-    output:'Three proposed actions, each ready for your review.',
-    reassurance:'Drafts are suggestions, not completed actions.',icon:ClipboardList
-  },
-  {
-    number:'05',role:'YOUR APPROVAL',nodeTitle:'You stay in control',nodeDetail:'Review before execution',
-    panelTitle:'You make the final call.',subtitle:'Useful AI keeps people in control.',
-    description:'Review the proposed actions, correct details and explicitly approve the steps that should be carried out.',
-    incoming:'A proposed meeting, email and reminder.',
-    action:'Approve, edit or reject each proposed change before execution.',
-    output:'Only your approved actions are eligible to run.',
-    reassurance:'No automatic sending or calendar changes in this illustrative demo.',icon:UserRoundCheck
-  },
-  {
-    number:'06',role:'WORK DONE',nodeTitle:'Tasks, reminders, updates',nodeDetail:'A clear record of what happened',
-    panelTitle:'Work moves forward.',subtitle:'Less switching between tools, more clarity.',
-    description:'In a connected implementation, approved actions can update your tools and create an easy-to-check record of the result.',
-    incoming:'Approved actions and available connected services.',
-    action:'Execute authorized steps and record success, errors or items needing further review.',
-    output:'Meeting request · prepared email · scheduled follow-up',
-    reassurance:'Illustrative outcome only — this page does not run live actions.',icon:CheckCircle2
-  }
-];
-
-const wires = [
-  'M292 420 L385 420',
-  'M616 420 L710 420',
-  'M878 420 C968 420 968 759 878 759',
-  'M710 759 L616 759',
-  'M385 759 L292 759'
-];
-
-function ToolIcons(){
-  return <span className="pfa-tool-icons" aria-hidden="true">
-    <span><Mail size={29} strokeWidth={1.8}/></span>
-    <span><CalendarDays size={29} strokeWidth={1.8}/></span>
-    <span><CheckCircle2 size={30} strokeWidth={1.8}/></span>
-  </span>;
-}
-
-function Hologram({onActivate}:{onActivate:()=>void}){
-  return <button type="button" className="pfa-hologram" onClick={onActivate} aria-label="Explore how the personal AI assistant understands requests">
-    <span className="pfa-hologram-halo pfa-hologram-halo-a"/>
-    <span className="pfa-hologram-halo pfa-hologram-halo-b"/>
-    <span className="pfa-hologram-capsule">
-      <span className="pfa-hologram-head"><span className="pfa-hologram-visor"><i/><i/></span></span>
-      <span className="pfa-hologram-body"/>
-    </span>
-    <span className="pfa-hologram-base"><i/><i/></span>
-  </button>;
-}
-
+const examples=[
+ {id:'inbox',name:'Email & follow-ups',request:'Every morning: find important emails, prepare replies and remind me what needs attention.',problem:'Switching between email, tasks and calendar means missed requests and repeated copying.',input:'12 sample emails',result:'3 priority requests · 2 draft replies · 1 follow-up',tasks:[['Read and prioritize','Inbox',25,5],['Extract requests','Rules / AI',20,4],['Check details and drafts','Human review',15,8],['Log follow-ups','Tasks & calendar',15,3]],tools:['Inbox','Rules / AI','Review','Task list']},
+ {id:'retail',name:'Retail & stores',request:'Every evening, reconcile sales, update the daily sheet and prepare a manager summary.',problem:'Sales exports and spreadsheets need manual updates; discrepancies are easy to miss.',input:'Sample POS export · 24 transactions',result:'Daily sheet updated · 2 exceptions flagged · summary drafted',tasks:[['Collect store sales','POS export',35,5],['Reconcile transactions','Spreadsheet',45,10],['Review discrepancies','Human review',30,8],['Prepare manager summary','Email',20,4]],tools:['POS export','Spreadsheet','Review','Report']},
+ {id:'office',name:'Client requests',request:'When a client sends a request, capture it, assign an owner and schedule a follow-up.',problem:'Requests disappear into inboxes and chats; nobody knows who owns the next step.',input:'Sample client inquiry',result:'Client record · assigned task · follow-up date',tasks:[['Capture the inquiry','Inbox',20,3],['Extract client details','CRM',15,3],['Validate assignment','Human review',15,6],['Create task and reminder','Calendar',15,3]],tools:['Inbox','CRM','Review','Calendar']},
+ {id:'assistant',name:'Personal assistant',request:'Plan a meeting with Alex, draft a confirmation and remind me to follow up.',problem:'Even a simple request means jumping between multiple applications.',input:'Sample meeting request',result:'Meeting proposal · email draft · reminder',tasks:[['Understand the request','Natural language',5,1],['Check sample availability','Calendar',10,2],['Confirm proposed actions','Human review',5,3],['Prepare approved actions','Email / tasks',10,2]],tools:['Request','Calendar','Review','Email / tasks']}
+] as const;
+const icons=[Mail,Database,ShieldCheck,ClipboardList];
 export default function ScrollWBSAutomation(){
-  const [active,setActive] = useState(1);
-  const current=steps[active];
-  const next=()=>setActive(index=>Math.min(5,index+1));
-  const previous=()=>setActive(index=>Math.max(0,index-1));
-
-  return <section className="pfa-section" id="personal-ai-assistant" aria-labelledby="pfa-heading">
-    <div className="pfa-container">
-      <header className="pfa-heading">
-        <div className="pfa-heading-main">
-          <span className="pfa-eyebrow"><i/> 03 / PERSONAL AI ASSISTANT + PROJECT MANAGEMENT</span>
-          <h2 id="pfa-heading">Your own AI assistant.<br/><span>Built around your work.</span></h2>
-        </div>
-        <p>See how a personal AI assistant can understand a request, connect with your tools, prepare actions and help you stay in control. <strong>Click a connected node.</strong></p>
-      </header>
-
-      <div className="pfa-layout">
-        <div className="pfa-stage" aria-label="Interactive six-step personal AI assistant workflow">
-          <div className="pfa-stage-glow" aria-hidden="true"/>
-          <div className="pfa-floor" aria-hidden="true"/>
-          <div className="pfa-orbit-back" aria-hidden="true"/>
-          <Hologram onActivate={()=>setActive(1)}/>
-          <svg className="pfa-connections" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <filter id="pfa-wire-glow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="5" result="blur"/>
-                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-              <linearGradient id="pfa-wire-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#5ce4d8"/>
-                <stop offset="55%" stopColor="#adf6ff"/>
-                <stop offset="100%" stopColor="#5edfed"/>
-              </linearGradient>
-            </defs>
-            {wires.map((wire,i)=><g key={wire}>
-              <path className="pfa-wire-shadow" d={wire}/>
-              <path className={'pfa-wire'+(i<active?' is-complete':'')+(i===active-1?' is-current':'')} d={wire}/>
-            </g>)}
-          </svg>
-          <div className="pfa-nodes">
-            {steps.map((step,i)=>{
-              const Icon=step.icon;
-              return <button type="button" key={step.number} className={'pfa-node pfa-node-'+step.number+(i===active?' is-active':'')} onClick={()=>setActive(i)} aria-pressed={i===active} aria-label={'Step '+step.number+': '+step.role+'. '+step.nodeTitle}>
-                <span className="pfa-node-portal" aria-hidden="true"/>
-                <span className="pfa-node-art" aria-hidden="true">{i===2?<ToolIcons/>:<Icon size={59} strokeWidth={1.6}/>}</span>
-                <span className="pfa-node-label">{step.number} / {step.role}</span>
-                <strong>{step.nodeTitle}</strong>
-                <span className="pfa-node-connector pfa-connector-in" aria-hidden="true"/>
-                <span className="pfa-node-connector pfa-connector-out" aria-hidden="true"/>
-              </button>;
-            })}
-          </div>
-          <footer className="pfa-stage-footer">
-            <div className="pfa-legend">
-              <span><i className="pfa-legend-purple"/> Natural language</span>
-              <span><i className="pfa-legend-mint"/> Human approval</span>
-              <span><i className="pfa-legend-cyan"/> Practical execution</span>
-            </div>
-            <span className="pfa-canvas-hint">CLICK NODES TO EXPLORE <ArrowRight size={16}/></span>
-          </footer>
-        </div>
-
-        <aside className="pfa-panel" aria-label="Selected assistant workflow step">
-          <div className="pfa-panel-top">
-            <span>STEP {current.number} / 06</span>
-            <span className="pfa-panel-badge"><Bot size={19}/> AI ASSISTANT</span>
-          </div>
-          <div className="pfa-panel-copy" aria-live="polite" aria-atomic="true">
-            <h3>{current.panelTitle}</h3>
-            <h4>{current.subtitle}</h4>
-            <p>{current.description}</p>
-            <div className="pfa-input">
-              <span>WHAT YOU SAY / PROVIDE</span>
-              <blockquote>“{current.incoming}”</blockquote>
-            </div>
-            <div className="pfa-action">
-              <span>WHAT HAPPENS</span>
-              <div><p>{current.action}</p><ArrowRight size={22}/></div>
-            </div>
-            <div className="pfa-output">
-              <CircleCheck size={25}/>
-              <div><span>VISIBLE OUTPUT</span><strong>{current.output}</strong></div>
-            </div>
-            <p className="pfa-assurance"><ShieldCheck size={18}/>{current.reassurance}</p>
-          </div>
-          <div className="pfa-panel-bottom">
-            <div className="pfa-pager" role="group" aria-label="Choose the assistant workflow step">
-              {steps.map((step,i)=><button key={step.number} type="button" onClick={()=>setActive(i)} aria-label={'Show step '+step.number+': '+step.role} aria-pressed={active===i}>{step.number}</button>)}
-            </div>
-            <div className="pfa-panel-controls">
-              <button type="button" onClick={previous} disabled={active===0} aria-label="Previous step"><ChevronLeft size={17}/> PREVIOUS</button>
-              <span>EXPLORE EACH STEP</span>
-              <button type="button" onClick={next} disabled={active===5} aria-label="Next step">NEXT <ChevronRight size={17}/></button>
-            </div>
-          </div>
-        </aside>
-      </div>
-
-      <div className="pfa-progress" role="progressbar" aria-label="Assistant workflow step" aria-valuemin={1} aria-valuemax={6} aria-valuenow={active+1}>
-        <span style={{width:((active+1)/steps.length*100)+'%'}}/>
-      </div>
-      <div className="pfa-disclaimer"><Sparkles size={14}/><span>Interactive concept only — not connected to personal accounts or live AI services. Actual capabilities depend on the integrations and permissions configured for each client.</span></div>
+ const [industry,setIndustry]=useState<(typeof examples)[number]['id']>('inbox');
+ const [stage,setStage]=useState(0);
+ const [running,setRunning]=useState(false);
+ const example=examples.find(x=>x.id===industry)!;
+ const manual=example.tasks.reduce((n,t)=>n+t[2],0);
+ const assisted=example.tasks.reduce((n,t)=>n+t[3],0);
+ const finished=stage===4, awaiting=stage===2&&!running;
+ const reset=()=>{setRunning(false);setStage(0);};
+ useEffect(()=>{
+  if(!running)return;
+  if(stage===2||stage===4){setRunning(false);return;}
+  const timer=window.setTimeout(()=>setStage(s=>s+1),650);
+  return()=>window.clearTimeout(timer);
+ },[running,stage]);
+ const run=()=>{if(finished){reset();return;}if(awaiting){setStage(3);setRunning(true);return;}setRunning(true);};
+ return <section className="axe-section" id="personal-ai-assistant" aria-labelledby="axe-title">
+  <div className="axe-container">
+   <div className="axe-heading"><div><span className="axe-eyebrow"><Sparkles size={15}/> EVERYDAY AUTOMATION</span>
+    <h2 id="axe-title">Less admin.<br/><em>More real work.</em></h2></div>
+    <p>I connect the tools you already use, automate repetitive steps and keep decisions with you. Explore a real-world example of how I could help your business.</p></div>
+   <div className="axe-shell">
+    <div className="axe-top"><div className="axe-status"><span className="axe-pulse"/><span>WORKFLOW EXPERIENCE</span><small>INTERACTIVE SIMULATION</small></div><button className="axe-reset" onClick={reset} aria-label="Reset workflow"><RotateCcw size={17}/> Reset</button></div>
+    <div className="axe-tabs" role="group" aria-label="Choose an everyday process">
+     {examples.map(x=><button key={x.id} type="button" aria-pressed={industry===x.id} className={industry===x.id?'is-active':''} onClick={()=>{setIndustry(x.id);reset()}}>{x.name}</button>)}
     </div>
-  </section>;
+    <div className="axe-content">
+     <div className="axe-left">
+      <div className="axe-request"><span><MessageCircleMore size={16}/> THE EVERYDAY PROBLEM</span><blockquote>“{example.request}”</blockquote><p>{example.problem}</p></div>
+      <div className="axe-network" aria-label="Simulated automation flow">
+       <div className="axe-hub"><Zap size={30}/><strong>WORKFLOW ENGINE</strong><small>{example.input}</small></div>
+       <div className="axe-stem"/>
+       <div className="axe-tools">
+        {example.tasks.map((t,i)=>{const Icon=icons[i];const done=i<stage;return <div className={'axe-tool'+(done?' is-done':'')+(i===stage&&(running||awaiting)?' is-current':'')} key={t[0]}><Icon size={27}/><strong>{example.tools[i]}</strong><span>{t[0]}</span><small>{done?'Complete':i===stage&&awaiting?'Review required':i===stage&&running?'Processing':'Pending'}</small></div>})}
+       </div>
+       <div className="axe-stream" aria-hidden="true"><i style={{width:(stage/4*100)+'%'}}/></div>
+      </div>
+      <div className="axe-review"><ShieldCheck size={19}/><span>Connected tools only with permission. No real account, email or calendar is accessed here.</span></div>
+     </div>
+     <div className="axe-right" aria-live="polite">
+      <span className="axe-side-label">{finished?'SIMULATED RESULT':awaiting?'HUMAN CHECKPOINT':running?'PROCESSING EXAMPLE':'YOUR CURRENT WORKLOAD'}</span>
+      <h3>{finished?'Ready for your day.':awaiting?'Review before proceeding.':'See the difference.'}</h3>
+      <p>{finished?example.result:awaiting?'Sample details and proposed actions are ready. Approve this demo to continue.':'Run the example to see work move through connected tools.'}</p>
+      <div className="axe-tasks">{example.tasks.map((t,i)=><div className="axe-task" key={t[0]}><div><span>{t[1]}</span><strong>{t[0]}</strong></div><div className="axe-task-time"><span>{i<stage?t[3]:t[2]} min</span><div className="axe-track"><i style={{width:((i<stage?t[3]:t[2])/Math.max(...example.tasks.map(x=>x[2]))*100)+'%'}}/></div></div></div>)}</div>
+      <div className="axe-metrics"><div><span>MANUAL / ASSISTED</span><strong>{manual} → {assisted}<small> min</small></strong></div><div><span>POTENTIAL TIME BACK / RUN</span><strong>{manual-assisted}<small> min</small></strong></div></div>
+      <button className="axe-activate" type="button" disabled={running} onClick={run}>{finished?<RotateCcw size={18}/>:awaiting?<ShieldCheck size={18}/>:<Play size={18}/>} {finished?'Try again':awaiting?'Approve sample actions':running?'Simulating…':'Run sample workflow'}<ArrowRight size={18}/></button>
+     </div>
+    </div>
+    <div className="axe-bottom"><span><Clock3 size={15}/> Illustrative time estimates, not guaranteed results.</span><Link to="/book">Discuss your workflow <ArrowRight size={17}/></Link></div>
+   </div>
+  </div>
+ </section>;
 }
