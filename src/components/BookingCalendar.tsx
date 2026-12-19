@@ -3,7 +3,7 @@ import {Link} from 'react-router-dom';
 import {ArrowLeft,ArrowRight,ArrowUpRight,CalendarCheck,CalendarDays,Check,CheckCircle2,ChevronDown,Clock3,Globe2,Link2,LoaderCircle,RefreshCcw,ShieldCheck,Video} from 'lucide-react';
 import './BookingCalendar.css';
 
-type Slot={date:string;start:string;end:string;available:boolean};
+type Slot={date:string;start:string;end:string;available:boolean;reserved?:boolean};
 type Reply={configured:boolean;week:string;days:string[];slots:Slot[];timezone:string;duration:number;startHour:number;endHour:number;message?:string;error?:string};
 type Status='loading'|'ready'|'pending'|'error';
 const calendarZone='America/New_York';
@@ -142,9 +142,9 @@ export default function BookingCalendar(){
        {status==='ready'&&mobileSlots.map(slot=><button type="button" key={slot.start} disabled={!slot.available}
         className={'pfc-mobile-slot'+(slot.available?' is-free':' is-busy')+(selected?.start===slot.start?' is-selected':'')}
         onClick={()=>{setSelected(slot);setConfirmed(null);setFeedback('');}}
-        aria-label={(slot.available?'Select ':'Busy: ')+readable(slot.start,zone)}
+        aria-label={(slot.available?'Select ':slot.reserved?'Reserved: ':'Busy: ')+readable(slot.start,zone)}
         aria-pressed={selected?.start===slot.start}>
-        <Clock3 size={15}/><span>{timeLabel(slot.start,zone)}</span><small>{slot.available?'30 MIN':'BUSY'}</small>
+        <Clock3 size={15}/><span>{timeLabel(slot.start,zone)}</span><small>{slot.available?'30 MIN':slot.reserved?'RESERVED':'BUSY'}</small>
        </button>)}
        {status==='loading'&&<p className="pfc-mobile-empty">Checking available appointments…</p>}
        {status==='pending'&&<p className="pfc-mobile-empty">Online booking is temporarily unavailable.</p>}
@@ -158,12 +158,12 @@ export default function BookingCalendar(){
        <span className="pfc-time-axis">{min%60===0?clock(min):''}</span>
        {dates.map(day=>{
         const slot=cells.get(day+'|'+clock(min));
-        const active=selected?.start===slot?.start;
+        const active=!!slot&&selected?.start===slot.start;
         const busy=slot&&!slot.available;
         const possible=slot?.available&&status==='ready';
         return <div className="pfc-slot-container" key={day+'-'+min}>
-         <button type="button" disabled={!possible} title={possible?readable(slot.start,zone):busy?'Busy / unavailable':'Not available'} aria-label={(possible?'Book ':'Unavailable: ')+day+' '+clock(min)} aria-pressed={active} onClick={()=>{if(slot){setSelected(slot);setConfirmed(null);setFeedback('');}}} className={'pfc-time-slot'+(possible?' is-free':' is-unavailable')+(active?' is-selected':'')}>
-          {status==='loading'?<span className="pfc-skeleton"/>:possible?<>{timeLabel(slot.start,zone)}</>:busy?<span className="pfc-busy">Busy</span>:<span className="pfc-dash">—</span>}
+         <button type="button" disabled={!possible} title={possible?readable(slot.start,zone):busy?(slot.reserved?'Reserved working time':'Busy / unavailable'):'Not available'} aria-label={(possible?'Book ':'Unavailable: ')+day+' '+clock(min)} aria-pressed={active} onClick={()=>{if(slot){setSelected(slot);setConfirmed(null);setFeedback('');}}} className={'pfc-time-slot'+(possible?' is-free':' is-unavailable')+(active?' is-selected':'')}>
+          {status==='loading'?<span className="pfc-skeleton"/>:possible?<>{timeLabel(slot.start,zone)}</>:busy?<span className="pfc-busy">{slot.reserved?'Reserved':'Busy'}</span>:<span className="pfc-dash">—</span>}
          </button>
         </div>;
        })}
