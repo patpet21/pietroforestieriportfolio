@@ -1,3 +1,4 @@
+import './components/AcquisitionContact.css';
 import AcquisitionHome from './components/AcquisitionHome';
 import{useEffect,useState}from'react';
 import ImmersiveCanvas from './components/ImmersiveCanvas';
@@ -247,13 +248,13 @@ function Contact(){
    setStatus('error');setMessage('Connection error. Please check your connection and try again.');
   }
  }
- return <><PageHead tag="CONTACT / START A CONVERSATION" description="Have a business challenge, project idea, or an opportunity to collaborate? Tell me what you have in mind.">Let's build something<br/><em>meaningful.</em></PageHead>
+ return <div className="acq-contact-page"><PageHead tag="CONTACT / START A CONVERSATION" description="Have a business challenge, project idea, or an opportunity to collaborate? Tell me what you have in mind.">Let's build something<br/><em>meaningful.</em></PageHead>
   <section className="section services"><div className="wrap contact-grid">
    <div><h2>Start with<br/>a conversation<span className="dot">.</span></h2>
     <p>Even a short description of your challenge is enough to get started. I will review the fit before proposing a scope or next step.</p>
      {selectedTopic&&<p className="pf-contact-selected-context">You are contacting me about: <strong>{selectedTopic.label}</strong></p>}
     <p className="contact-place"><MapPin size={19}/> New York City, NY</p>
-    <a href="https://github.com/patpet21" target="_blank" rel="noreferrer">GITHUB ↗</a>
+    <a className="acq-contact-email" href="mailto:trigosatconsulting@gmail.com">trigosatconsulting@gmail.com <ArrowUpRight size={16}/></a>
     <Link className="pf-contact-book-link" to="/book">OR SCHEDULE AN INTRO CALL <ArrowUpRight size={16}/></Link>
    </div>
    <form action="https://formspree.io/f/mojboraw" method="POST" onSubmit={submit} aria-label="Send Pietro a message">
@@ -267,6 +268,6 @@ function Contact(){
     <button className="btn primary" disabled={status==='loading'} type="submit">{status==='loading'?'SENDING...':'SEND YOUR MESSAGE'} <ArrowUpRight/></button>
     <p aria-live="polite" className={'form-note pf-form-message'+(status==='error'?' is-error':'')}>{status==='success'?<CheckCircle2 size={16}/>:null}{message||'Your details are used only to respond to your inquiry.'}</p>
    </form>
-  </div></section></>;
+  </div></section></div>;
 }
 export default function App(){const loc=useLocation();return <><PortfolioNavigation/><main key={loc.pathname} className={loc.pathname==='/'?'pf-engineering-home':undefined}>{loc.pathname==='/'?<Home/>:loc.pathname==='/about'?<About/>:loc.pathname==='/projects'?<Projects/>:loc.pathname.startsWith('/projects/')?<Case/>:loc.pathname==='/services'?<Services/>:loc.pathname==='/resources'?<ResourcesLibrary/>:loc.pathname==='/gesture-lab'?<GestureLab/>:loc.pathname==='/contact'?<Contact/>:loc.pathname==='/book'?<BookingCalendar/>:loc.pathname==='/privacy'?<PortfolioLegal kind="privacy"/>:loc.pathname==='/terms'?<PortfolioLegal kind="terms"/>:<PageHead tag="404" description="Try the homepage.">Page not found.</PageHead>}</main><PortfolioGuide/><Foot/></>}
