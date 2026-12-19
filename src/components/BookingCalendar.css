@@ -353,3 +353,11 @@
 .pfc-booking-success p,.pfc-privacy,.pfc-calendar-hint{line-height:1.65}
 .pfc-contact-alt{font-size:12px}
 @media(max-width:640px){.pfc-schedule-heading p{font-size:12px}.pfc-intro p{font-size:14px}}
+
+
+.pfc-identity img{background:#fff;border:1px solid #d3a83b;border-radius:9px;object-fit:contain;padding:3px}
+.pfc-availability-fallback{margin-top:26px;padding:19px 20px;border:1px solid #507281;border-radius:13px;background:#152937}
+.pfc-availability-fallback strong{font-size:16px;color:#fff}.pfc-availability-fallback p{font-size:13px;color:#d3e2e8;line-height:1.6;margin:8px 0}.pfc-availability-fallback a{display:inline-flex;align-items:center;gap:8px;color:#9aeee7;font-size:13px;overflow-wrap:anywhere}
+.pfc-preview-link{max-width:920px;display:flex;align-items:center;justify-content:center;min-height:430px;padding:36px}
+.pfc-preview-link>div{max-width:670px}.pfc-preview-link svg{color:#94e8df}.pfc-preview-link small{display:block;margin:17px 0;color:#aad8df;font-size:11px;letter-spacing:.12em;font-weight:800}.pfc-preview-link h1{font-size:clamp(28px,4vw,46px);line-height:1.17;letter-spacing:-.045em;margin:12px 0}.pfc-preview-link p{color:#c7d7e1;font-size:15px;line-height:1.75}.pfc-preview-book{display:inline-flex;align-items:center;gap:10px;padding:13px 20px;background:#9af2e8;color:#0c303a!important;border-radius:9px;font-weight:800;text-decoration:none;margin-top:12px}.pfc-preview-fallback{margin-top:24px}.pfc-preview-fallback a{color:#a1eee8;overflow-wrap:anywhere}
+@media(max-width:650px){.pfc-preview-link{padding:24px;width:calc(100% - 26px)}.pfc-availability-fallback{padding:15px}}
