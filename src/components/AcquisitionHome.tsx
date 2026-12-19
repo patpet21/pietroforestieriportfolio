@@ -1,4 +1,5 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
+import {trackAcquisition} from '../utils/acquisitionAnalytics';
 import {Link} from 'react-router-dom';
 import {ArrowRight,ArrowUpRight,CalendarDays,CheckCircle2,ClipboardCheck,Clock3,FileCheck2,GitBranch,Layers3,Mail,ShieldCheck,Store,Table2,Workflow,Wallet,TrendingUp,UserRound,BriefcaseBusiness,AlertCircle,Link2,FileText,ChevronRight} from 'lucide-react';
 import {CommercialChallenges,CommercialFAQ} from './CommercialHome';
@@ -46,8 +47,8 @@ function RetailLab(){
   <div className="acq-lab-shell">
    <div className="acq-lab-top"><span><i/> SIMULATED STORE OPERATIONS</span><span>EXAMPLE ONLY — NO SYSTEMS CONNECTED</span></div>
    <div className="acq-lab-tabs" role="group" aria-label="Compare operational workflows">
-    <button type="button" className={!connected?'active':''} aria-pressed={!connected} onClick={()=>setConnected(false)}>01 / Manual process</button>
-    <button type="button" className={connected?'active':''} aria-pressed={connected} onClick={()=>setConnected(true)}>02 / Connected process</button>
+    <button type="button" className={!connected?'active':''} aria-pressed={!connected} onClick={()=>{setConnected(false);trackAcquisition('retail_demo_view_change',{mode:'manual'});}}>01 / Manual process</button>
+    <button type="button" className={connected?'active':''} aria-pressed={connected} onClick={()=>{setConnected(true);trackAcquisition('retail_demo_view_change',{mode:'connected'});}}>02 / Connected process</button>
    </div>
    <div className="acq-lab-body">
     <div className="acq-lab-steps" aria-live="polite">
@@ -73,10 +74,10 @@ function RetailLab(){
   <div className="acq-calc">
    <div><span className="acq-overline">EXPLORE THE ASSUMPTIONS</span><h3>Estimate your administrative time.</h3><p>Change the numbers yourself. This is a planning illustration, not a promise of savings or a quote for implementation.</p></div>
    <div className="acq-calc-controls">
-    <label>Processes per week <strong>{weekly}</strong><input aria-label="Processes per week" type="range" min="1" max="30" value={weekly} onChange={e=>setWeekly(Number(e.target.value))}/></label>
-    <label>Manual minutes per process <strong>{manual}</strong><input aria-label="Manual minutes per process" type="range" min="15" max="180" step="5" value={manual} onChange={e=>setManual(Number(e.target.value))}/></label>
-    <label>Assisted minutes per process <strong>{assisted}</strong><input aria-label="Assisted minutes per process" type="range" min="5" max="120" step="5" value={assisted} onChange={e=>setAssisted(Number(e.target.value))}/></label>
-    <label>Estimated labor cost / hour <strong>{money(rate)}</strong><input aria-label="Estimated labor cost per hour" type="range" min="15" max="100" step="5" value={rate} onChange={e=>setRate(Number(e.target.value))}/></label>
+    <label>Processes per week <strong>{weekly}</strong><input aria-label="Processes per week" type="range" min="1" max="30" value={weekly} onChange={e=>{setWeekly(Number(e.target.value));trackAcquisition('retail_calculator_change',{field:'weekly'});}}/></label>
+    <label>Manual minutes per process <strong>{manual}</strong><input aria-label="Manual minutes per process" type="range" min="15" max="180" step="5" value={manual} onChange={e=>{setManual(Number(e.target.value));trackAcquisition('retail_calculator_change',{field:'manual'});}}/></label>
+    <label>Assisted minutes per process <strong>{assisted}</strong><input aria-label="Assisted minutes per process" type="range" min="5" max="120" step="5" value={assisted} onChange={e=>{setAssisted(Number(e.target.value));trackAcquisition('retail_calculator_change',{field:'assisted'});}}/></label>
+    <label>Estimated labor cost / hour <strong>{money(rate)}</strong><input aria-label="Estimated labor cost per hour" type="range" min="15" max="100" step="5" value={rate} onChange={e=>{setRate(Number(e.target.value));trackAcquisition('retail_calculator_change',{field:'rate'});}}/></label>
    </div>
    <div className="acq-calc-results"><small>HYPOTHETICAL MONTHLY DIFFERENCE</small><strong>{monthlyHours.toFixed(1)} hours</strong><span>{money(monthlyHours*rate)} in equivalent labor time</span><p>Assumes 4.33 weeks/month. Excludes setup, software, maintenance, exceptions and additional reviews.</p></div>
   </div>
@@ -105,7 +106,7 @@ function Offers(){
 }
 function AboutBand(){
  return <section className="acq-about" aria-labelledby="acq-about-heading"><div className="acq-container acq-about-layout">
-  <div className="acq-about-portrait"><img src="/portfolio-gallery/pietro-portrait.avif" alt="Pietro Forestieri in New York" loading="lazy" onError={e=>{e.currentTarget.src='https://i.ibb.co/0gGPh6Z/Me-2.png'}}/><span>PIETRO FORESTIERI · NEW YORK CITY</span></div>
+  <div className="acq-about-portrait"><img src="/portfolio-gallery/pietro-portrait.avif" alt="Pietro Forestieri in New York" loading="lazy" onError={e=>{if(!e.currentTarget.src.includes('i.ibb.co/0gGPh6Z/Me-2.png'))e.currentTarget.src='https://i.ibb.co/0gGPh6Z/Me-2.png';}}/><span>PIETRO FORESTIERI · NEW YORK CITY</span></div>
   <div><span className="acq-overline">05 / THE PERSON BEHIND THE WORK</span><h2 id="acq-about-heading">Engineering thinking.<br/><em>Practical business solutions.</em></h2><p>My background is in Civil & Environmental Engineering. I'm currently pursuing a Master's in Project Management at Harrisburg University. I bring technical analysis, operational experience and coordination skills to everyday business problems.</p><p>My approach starts with people and processes. AI and automation come later, when they are appropriate for the actual work.</p>
    <div className="acq-about-points"><span><CheckCircle2 size={17}/> Civil & Environmental Engineering</span><span><CheckCircle2 size={17}/> M.S. Project Management — in progress</span><span><CheckCircle2 size={17}/> New York City · Independent professional</span></div>
    <Link to="/about">More about my background <ArrowUpRight size={17}/></Link>
@@ -113,7 +114,8 @@ function AboutBand(){
  </div></section>
 }
 export default function AcquisitionHome(){
- return <div className="acq-home">
+ useEffect(()=>{trackAcquisition('acquisition_home_view',{section:'home'});},[]);
+ return <div className="acq-home" onClick={event=>{const target=event.target;if(target instanceof Element){const link=target.closest('a[href]');if(link?.getAttribute('href')?.startsWith('/book'))trackAcquisition('booking_cta_click',{section:'acquisition_home'});}}}>
   <section className="acq-hero" aria-labelledby="acq-hero-title"><div className="acq-container acq-hero-layout">
    <div className="acq-hero-copy"><span className="acq-overline"><span className="acq-dot"/> NEW YORK CITY · ENGINEERING + BUSINESS OPERATIONS</span>
     <h1 id="acq-hero-title">Less manual work.<br/><em>Better business operations.</em></h1>
