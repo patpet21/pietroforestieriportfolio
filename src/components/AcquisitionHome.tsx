@@ -1,10 +1,10 @@
-import {useEffect,useState} from 'react';
+import {lazy,Suspense,useEffect,useState} from 'react';
 import {trackAcquisition} from '../utils/acquisitionAnalytics';
 import {Link} from 'react-router-dom';
 import {ArrowRight,ArrowUpRight,CalendarDays,CheckCircle2,ClipboardCheck,Clock3,FileCheck2,GitBranch,Layers3,Mail,ShieldCheck,Store,Table2,Workflow,Wallet,TrendingUp,UserRound,BriefcaseBusiness,AlertCircle,Link2,FileText,ChevronRight} from 'lucide-react';
 import {CommercialChallenges,CommercialFAQ} from './CommercialHome';
-import ProjectDeliveryControlRoom from './ProjectDeliveryControlRoom';
-import ScrollWBSAutomation from './ScrollWBSAutomation';
+const ProjectDeliveryControlRoom=lazy(()=>import('./ProjectDeliveryControlRoom'));
+const ScrollWBSAutomation=lazy(()=>import('./ScrollWBSAutomation'));
 import './AcquisitionHome.css';
 
 const evidence=[
@@ -114,6 +114,8 @@ function AboutBand(){
  </div></section>
 }
 export default function AcquisitionHome(){
+ const [showAutomation,setShowAutomation]=useState(false);
+ const [showPM,setShowPM]=useState(false);
  useEffect(()=>{trackAcquisition('acquisition_home_view',{section:'home'});},[]);
  return <div className="acq-home" onClick={event=>{const target=event.target;if(target instanceof Element){const link=target.closest('a[href]');if(link?.getAttribute('href')?.startsWith('/book'))trackAcquisition('booking_cta_click',{section:'acquisition_home'});}}}>
   <section className="acq-hero" aria-labelledby="acq-hero-title"><div className="acq-container acq-hero-layout">
@@ -131,7 +133,7 @@ export default function AcquisitionHome(){
   <CaseEvidence/>
   <Offers/>
   <AboutBand/>
-  <section className="acq-depth" aria-label="More interactive demonstrations"><div className="acq-container"><div className="acq-depth-heading"><span className="acq-overline">EXPLORE THE TECHNICAL SIDE</span><h2>Prefer to see how the systems work?</h2><p>These are optional, interactive demonstrations of automation and project delivery, not deployed customer systems.</p></div><details className="acq-details"><summary><Workflow size={22}/> Everyday automation workflows <ChevronRight size={18}/></summary><ScrollWBSAutomation/></details><details className="acq-details"><summary><GitBranch size={22}/> Project Delivery Control Room <ChevronRight size={18}/></summary><ProjectDeliveryControlRoom/></details></div></section>
+  <section className="acq-depth" aria-label="More interactive demonstrations"><div className="acq-container"><div className="acq-depth-heading"><span className="acq-overline">EXPLORE THE TECHNICAL SIDE</span><h2>Prefer to see how the systems work?</h2><p>These are optional, interactive demonstrations of automation and project delivery, not deployed customer systems.</p></div><details className="acq-details" onToggle={e=>setShowAutomation(e.currentTarget.open)}><summary><Workflow size={22}/> Everyday automation workflows <ChevronRight size={18}/></summary>{showAutomation&&<Suspense fallback={<p className="acq-loading">Loading interactive automation...</p>}><ScrollWBSAutomation/></Suspense>}</details><details className="acq-details" onToggle={e=>setShowPM(e.currentTarget.open)}><summary><GitBranch size={22}/> Project Delivery Control Room <ChevronRight size={18}/></summary>{showPM&&<Suspense fallback={<p className="acq-loading">Loading project simulation...</p>}><ProjectDeliveryControlRoom/></Suspense>}</details></div></section>
   <CommercialFAQ/>
   <section className="acq-final" aria-labelledby="acq-final-title"><div className="acq-container acq-final-layout"><div><span className="acq-overline">YOUR NEXT STEP</span><h2 id="acq-final-title">Tell me what's slowing<br/><em>your business down.</em></h2><p>You don't need an AI strategy or technical specification. Start with one frustrating, repetitive or disconnected task.</p></div><div className="acq-final-actions"><Link className="acq-button-primary" to="/book"><CalendarDays size={19}/> Book a Free Consultation <ArrowUpRight size={18}/></Link><Link className="acq-text-link" to="/contact">Or describe the problem in a message <ArrowRight size={17}/></Link></div></div></section>
  </div>
