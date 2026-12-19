@@ -339,3 +339,17 @@
 }
 .pfc-meet-link:hover{filter:brightness(1.11)}
 @media(max-width:660px){.pfc-meet-link{width:100%;min-height:48px}}
+
+
+/* Readability and visual consistency; no availability or booking behavior is changed. */
+.pfc-shell{border-color:#3f687a;box-shadow:0 38px 110px #010c19a6}
+.pfc-identity strong{font-size:18px;line-height:1.35}
+.pfc-identity small{font-size:12px;color:#d2d9e0;line-height:1.55}
+.pfc-intro p{font-size:15px;line-height:1.75;color:#d3d7df}
+.pfc-schedule-heading p{font-size:13px;line-height:1.65;color:#c8cdd5}
+.pfc-schedule-heading p strong{color:#f1f6f8}
+.pfc-config>label,.pfc-duration-title{font-size:11px}
+.pfc-footnotes span{font-size:12px;line-height:1.55;color:#d0d4dd}
+.pfc-booking-success p,.pfc-privacy,.pfc-calendar-hint{line-height:1.65}
+.pfc-contact-alt{font-size:12px}
+@media(max-width:640px){.pfc-schedule-heading p{font-size:12px}.pfc-intro p{font-size:14px}}
