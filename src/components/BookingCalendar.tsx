@@ -10,6 +10,11 @@ type Status='loading'|'ready'|'pending'|'error';
 const calendarZone='America/New_York';
 // Public Cloudflare Worker endpoint; Google credentials are NEVER sent to the browser.
 const bookingAPI='https://booking.propertydex.xyz';
+// Production Worker currently allows the live domains, but not Netlify deploy-preview origins.
+// Never bypass its CORS policy or use a fake availability grid during a preview.
+const isDeployPreview=typeof window!=='undefined'&&/^deploy-preview-\d+--pietroforestieri\.netlify\.app$/.test(window.location.hostname);
+const alternateBookingUrl='https://pietroforestieri.netlify.app/book';
+const bookingContact='trigosatconsulting@gmail.com';
 const zones=[{id:'America/New_York',label:'New York'},{id:'America/Los_Angeles',label:'Los Angeles'},{id:'Europe/London',label:'London'},{id:'Europe/Rome',label:'Rome'}];
 const dayKey=(date:Date)=>{
  const pp=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:calendarZone}).formatToParts(date);
@@ -61,6 +66,7 @@ export default function BookingCalendar(){
  const mobileSlots=(data?.slots||[]).filter(slot=>slot.date===mobileDay);
  const mobileFree=mobileSlots.filter(slot=>slot.available).length;
  useEffect(()=>{
+  if(isDeployPreview)return;
   const controller=new AbortController();
   setStatus('loading');setSelected(null);setFeedback('');setConfirmed(null);setConfirmedMeet('');setNotificationsQueued(false);
   fetch(bookingAPI+'/api/calendar/availability?week='+encodeURIComponent(week)+'&duration='+duration,{signal:controller.signal,cache:'no-store'})
@@ -105,7 +111,7 @@ export default function BookingCalendar(){
  // Do not reset confirmation after the availability refresh.
  const [refreshAfterBooking,setRefreshAfterBooking]=useState(0);
  useEffect(()=>{
-  if(!refreshAfterBooking)return;
+  if(isDeployPreview||!refreshAfterBooking)return;
   const controller=new AbortController();
   fetch(bookingAPI+'/api/calendar/availability?week='+encodeURIComponent(week)+'&duration='+duration,{signal:controller.signal,cache:'no-store'})
    .then(r=>r.ok?r.json():null).then(json=>{if(json?.configured)setData(json as Reply);}).catch(()=>{});
@@ -120,11 +126,12 @@ export default function BookingCalendar(){
  },[selected]);
  const previousDisabled=week<=initialWeek();
  const nextDisabled=week>=monday(moveDays(today,45));
+ if(isDeployPreview)return <section className="pfc-preview-link pfc-shell" aria-label="Preview booking access"><div><CalendarDays size={36}/><small>WEBSITE PREVIEW / LIVE BOOKING</small><h1>Book a free 30-minute consultation.</h1><p>To keep the production calendar secure, the preview does not make direct booking requests. Use the established live booking page to see genuine availability. No appointment is booked until you submit and receive confirmation.</p><a className="pfc-preview-book" href={alternateBookingUrl+(topic?'?topic='+encodeURIComponent(topic):'')} target="_blank" rel="noopener noreferrer">View live calendar <ArrowUpRight size={17}/></a><p className="pfc-preview-fallback">No suitable time? Email me your preferred day and time and we can see what works: <a href={'mailto:'+bookingContact+'?subject='+encodeURIComponent('Preferred consultation day and time')}>{bookingContact}</a>.</p></div></section>;
  return <div className="pfc-shell">
   <div className="pfc-topbar"><span className="pfc-booking-url"><Link2 size={14}/> PIETRO FORESTIERI / BOOK A CALL</span><span className="pfc-topbar-right"><ShieldCheck size={14}/> GOOGLE CALENDAR AVAILABILITY</span></div>
   <div className="pfc-layout">
    <aside className="pfc-info">
-    <div className="pfc-identity"><div><strong>Pietro Forestieri</strong><small>Project Management · AI · Real Estate</small><span><i/> Based in New York City</span></div></div>
+    <div className="pfc-identity"><img src="/project-media/trigosat-consulting.webp" alt="Official Trigosat Consulting logo" width={78} height={78}/><div><strong>Pietro Forestieri</strong><small>Project Management · AI · Real Estate</small><span><i/> Based in New York City</span></div></div>
     <div className="pfc-intro"><small>COMPLIMENTARY ONLINE CONSULTATION</small><h1>Your free consultation<span>.</span></h1><p>Tell me what you're building or where your business needs better systems. We'll explore practical next steps together — with no obligation.</p></div>
     <div className="pfc-config"><span className="pfc-duration-title">CALL DURATION</span><div className="pfc-duration-fixed"><Clock3 size={18}/> <strong>30 MINUTES</strong><span>COMPLIMENTARY</span></div></div>
     <div className="pfc-config"><label htmlFor="pfc-timezone">SHOW TIMES IN</label><div className="pfc-zone-select"><Globe2 size={18}/><select id="pfc-timezone" value={zone} onChange={e=>setZone(e.target.value)}>{zones.map(item=><option value={item.id} key={item.id}>{zoneLabel(item.id)}</option>)}</select><ChevronDown size={17}/></div></div>
@@ -187,6 +194,7 @@ export default function BookingCalendar(){
      <p>{notificationsQueued?'Confirmation emails are queued for you and the organizer. A reminder is scheduled around 15 minutes before your call.':'Automated email notifications are not enabled yet. Please save your appointment details.'}</p>
     </div></div>}
     {feedback&&!confirmed&&selected&&<p className="pfc-booking-error" role="alert">{feedback}</p>}
+    <div className="pfc-availability-fallback"><strong>No suitable time?</strong><p>Email me your preferred day and time and we can see what works.</p><a href={'mailto:'+bookingContact+'?subject='+encodeURIComponent('Preferred consultation day and time')}>{bookingContact} <ArrowUpRight size={15}/></a></div>
    </section>
   </div>
  </div>;
