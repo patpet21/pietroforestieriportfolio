@@ -3,11 +3,11 @@
 **Status:** Operational strategy / test hypotheses. Not claims about current revenue or customers.
 
 ## Positioning
-**Primary audience for initial 90-day test:** Independent NYC retail businesses and Italian retail brands with store/office operations. Expand only if direct conversations show another audience converts better.
+**Primary audience for initial 90-day test:** NYC small businesses with duplicated administration, including retail, hospitality and other service operations. Luxury retail, real estate and construction-related coordination demonstrate relevant experience, not an exclusive client segment. Refine sector priority after real conversations.
 
-**Problem:** Disconnected POS exports, spreadsheets, reports, vendor communication and manual coordination.
+**Problem:** Disconnected systems, repeated spreadsheet entry and reports consume small-business time. Larger companies often have resources to adapt quickly; smaller teams need affordable, scoped solutions that use existing tools.
 
-**First offer:** Free 30-minute discussion, followed when appropriate by a fixed-scope paid workflow assessment (process map, bottleneck ranking, feasibility and a prioritized improvement shortlist). Implement only a separately approved pilot.
+**First offer:** Free 30-minute discussion, followed when appropriate by a fixed-scope paid workflow assessment (process map, bottleneck ranking, feasibility and a prioritized improvement shortlist). Implement only a separately approved pilot, train the team and hand over day-to-day operation. Ongoing consulting is optional, not a dependency.
 
 **Professional identity:** Civil & Environmental Engineering background; currently pursuing an M.S. in Project Management. Operations coordination and practical digital integration; do not imply licensed professional engineering services in NY.
 
