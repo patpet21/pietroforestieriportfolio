@@ -54,7 +54,7 @@ function policy(env){
  if(!Number.isInteger(first)||!Number.isInteger(last)||first<0||last>24||first>=last)throw Error('Invalid booking business hours');
  return {first,last,lead:Math.max(1,Math.min(168,lead)),windowDays:Math.max(7,Math.min(90,windowDays)),week,windows};
 }
-function slotsForWeek(env,week,duration){
+function slotsForWeek(env,week,duration,includeReserved=false){
  if(!DURATIONS.includes(duration))throw Error('Invalid duration');
  const {first,last,lead,windowDays,week:weekdays,windows}=policy(env);
  const current=newYorkDay(new Date()),latest=advance(current,windowDays);
@@ -65,10 +65,11 @@ function slotsForWeek(env,week,duration){
   if(day<current||day>latest||!weekdays.includes(new Date(day+'T12:00:00Z').getUTCDay()))continue;
   for(let minutes=first*60;minutes+duration<=last*60;minutes+=30){
    const weekday=new Date(day+'T12:00:00Z').getUTCDay();
-   if(windows.length&&!windows.some(w=>w.weekday===weekday&&minutes>=w.start&&minutes+duration<=w.end))continue;
+   const reserved=windows.length>0&&!windows.some(w=>w.weekday===weekday&&minutes>=w.start&&minutes+duration<=w.end);
+   if(reserved&&!includeReserved)continue;
    const start=wallToUTC(day,Math.floor(minutes/60),minutes%60);
    if(start<minTime)continue;
-   out.push({date:day,start:new Date(start).toISOString(),end:new Date(start+duration*60000).toISOString()});
+   out.push({date:day,start:new Date(start).toISOString(),end:new Date(start+duration*60000).toISOString(),...(reserved?{reserved:true}:{})});
   }
  }
  return out;
@@ -220,14 +221,14 @@ async function availability(request,env,origin){
  const enabled=ready(env)&&env.BOOKINGS_ENABLED==='true';
  const common={configured:enabled,week,days,timezone:ZONE,duration,startHour:first,endHour:last};
  if(!enabled)return respond({...common,slots:[],message:'Cloudflare booking backend is awaiting Google Calendar configuration.'},200,origin);
- const slots=slotsForWeek(env,week,duration);
+ const slots=slotsForWeek(env,week,duration,true);
  if(!slots.length)return respond({...common,slots:[]},200,origin);
  const token=await accessToken(env);
  const busy=await calendarBusy(env,token,slots[0].start,slots[slots.length-1].end);
  // Include in-flight and newly confirmed reservations, even before Google syncs.
  const locks=await Promise.all([...new Set(slots.map(s=>s.date))].map(async day=>getLock(env,day).active()));
  const allBusy=busy.concat(locks.flat());
- return respond({...common,slots:slots.map(s=>({...s,available:notBusy(s,allBusy)}))},200,origin);
+ return respond({...common,slots:slots.map(s=>({...s,available:!s.reserved&&notBusy(s,allBusy)}))},200,origin);
 }
 async function createEvent(env,serviceToken,data){
  const bytes=new TextEncoder().encode(env.GOOGLE_CALENDAR_ID+'|'+data.start+'|'+data.end);
