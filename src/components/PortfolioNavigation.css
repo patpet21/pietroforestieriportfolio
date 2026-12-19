@@ -100,3 +100,9 @@
 .pf-shell-contact:hover{background:#175764;border-color:#a7ffff}
 .pf-header-links a{font-size:13px!important}
 @media(max-width:760px){.pf-shell-brand .pf-brand-text strong{font-size:12px}.pf-shell-brand .pf-brand-text small{font-size:8px}.pf-shell-contact{padding:10px;font-size:10px}}
+
+
+/* Use the original official Trigosat artwork from the repository. */
+.pf-shell-brand .pf-trigosat-logo{display:block;object-fit:contain;width:58px;height:58px;background:#fff;border:1px solid #d5a23966;border-radius:8px;padding:2px;flex:none}
+.pf-shell-brand .pf-brand-text strong{color:#f7f8fa}.pf-shell-brand .pf-brand-text small{color:#b7cddf}
+@media(max-width:840px){.pf-shell-brand .pf-trigosat-logo{width:43px;height:43px}.pf-shell-brand .pf-brand-text small{font-size:8px}}
