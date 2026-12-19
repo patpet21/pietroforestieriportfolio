@@ -64,8 +64,7 @@ export default function PortfolioNavigation(){
    <div className="pf-shell-brandline">
     <button type="button" ref={toggleRef} className="pf-shell-mobile-trigger" onClick={open} aria-expanded={expanded} aria-controls="pf-super-sidebar" aria-label="Open portfolio navigation"><Menu size={23}/></button>
     <Link className="pf-shell-brand" to="/" aria-label="Pietro Forestieri — Home">
-     <img src="/project-media/trigosat-logo.webp" alt="" width={45} height={45} onError={e=>{if(!e.currentTarget.src.includes('trigosatconsulting.png'))e.currentTarget.src='https://i.ibb.co/vvqkpWh8/trigosatconsulting.png';}}/>
-     <span><strong>TRIGOSAT CONSULTING</strong><small>PIETRO FORESTIERI · PROJECTS & OPERATIONS</small></span>
+     <span className="pf-brand-text"><strong>PIETRO FORESTIERI</strong><small>ENGINEERING · PROJECT MANAGEMENT · OPERATIONS</small></span>
     </Link>
    </div>
    <nav className="pf-header-links" aria-label="Primary website pages">
