@@ -134,7 +134,7 @@ export function CommercialChallenges(){
           <p>{challenge.firstStep}</p>
           <div className="tc-challenge-output"><strong>POSSIBLE FIRST DELIVERABLE</strong><span>{challenge.output}</span></div>
           <div className="tc-challenge-cta-row">
-            <Link to={'/contact?topic='+challenge.id} className="tc-challenge-cta">Discuss this challenge <ArrowUpRight size={16}/></Link>
+            <Link to={'/book?topic='+challenge.id} className="tc-challenge-cta">Book a call about this <ArrowUpRight size={16}/></Link>
             <Link to="/services" className="tc-challenge-service-link">Explore services <ArrowRight size={14}/></Link>
           </div>
           <small>Illustrative approach; exact scope and deliverables are agreed after discussing your needs.</small>
