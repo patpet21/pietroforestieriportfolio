@@ -278,3 +278,12 @@
   .tc-collaboration-card{padding:24px}
   .tc-collaboration .tc-section-heading{margin-bottom:25px}
 }
+
+
+/* Customer-focused discovery: prioritize legible body text and choices. */
+.acq-home .tc-challenges-help{font-size:15px;color:#38566e}
+.acq-home .tc-challenge-description{font-size:13px;color:#425d73;line-height:1.7}
+.acq-home .tc-challenge-option strong{font-size:15px}
+.acq-home .tc-challenge-output span{font-size:13px}
+.acq-home .tc-challenge-response>p{font-size:15px}
+.acq-home .tc-faq-item p{font-size:15px;color:#38556b;line-height:1.75}

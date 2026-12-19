@@ -1,5 +1,6 @@
+import {trackAcquisition} from '../utils/acquisitionAnalytics';
 import {useEffect,useMemo,useState} from 'react';
-import {Link} from 'react-router-dom';
+import {Link,useLocation} from 'react-router-dom';
 import {ArrowLeft,ArrowRight,ArrowUpRight,CalendarCheck,CalendarDays,Check,CheckCircle2,ChevronDown,Clock3,Globe2,Link2,LoaderCircle,RefreshCcw,ShieldCheck,Video} from 'lucide-react';
 import './BookingCalendar.css';
 
@@ -9,6 +10,11 @@ type Status='loading'|'ready'|'pending'|'error';
 const calendarZone='America/New_York';
 // Public Cloudflare Worker endpoint; Google credentials are NEVER sent to the browser.
 const bookingAPI='https://booking.propertydex.xyz';
+// Production Worker currently allows the live domains, but not Netlify deploy-preview origins.
+// Never bypass its CORS policy or use a fake availability grid during a preview.
+const isDeployPreview=typeof window!=='undefined'&&/^deploy-preview-\d+--pietroforestieri\.netlify\.app$/.test(window.location.hostname);
+const alternateBookingUrl='https://pietroforestieri.netlify.app/book';
+const bookingContact='trigosatconsulting@gmail.com';
 const zones=[{id:'America/New_York',label:'New York'},{id:'America/Los_Angeles',label:'Los Angeles'},{id:'Europe/London',label:'London'},{id:'Europe/Rome',label:'Rome'}];
 const dayKey=(date:Date)=>{
  const pp=new Intl.DateTimeFormat('en-US',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:calendarZone}).formatToParts(date);
@@ -37,6 +43,10 @@ const hourRows=(a:number,b:number)=>Array.from({length:Math.max(0,(b-a)*2)},(_,i
 const clock=(mins:number)=>String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
 
 export default function BookingCalendar(){
+ const {search}=useLocation();
+ const topic=new URLSearchParams(search).get('topic')||'';
+ const contextualTopics:Record<string,string>={retail:'Retail daily operations and reporting',process:'Manual processes and repetitive work',projects:'Project and vendor coordination',digital:'Disconnected tools and workflow automation',office:'Office workflows and customer requests',automation:'AI and workflow automation'};
+ const prefilledTopic=contextualTopics[topic]||'';
  const duration=30;
  const [zone,setZone]=useState<string>(calendarZone);
  const [week,setWeek]=useState(initialWeek);
@@ -56,6 +66,7 @@ export default function BookingCalendar(){
  const mobileSlots=(data?.slots||[]).filter(slot=>slot.date===mobileDay);
  const mobileFree=mobileSlots.filter(slot=>slot.available).length;
  useEffect(()=>{
+  if(isDeployPreview)return;
   const controller=new AbortController();
   setStatus('loading');setSelected(null);setFeedback('');setConfirmed(null);setConfirmedMeet('');setNotificationsQueued(false);
   fetch(bookingAPI+'/api/calendar/availability?week='+encodeURIComponent(week)+'&duration='+duration,{signal:controller.signal,cache:'no-store'})
@@ -88,6 +99,7 @@ export default function BookingCalendar(){
     if(response.status===409){setSelected(null);setRefresh(v=>v+1);}
     return;
    }
+   trackAcquisition('booking_confirmed',{section:'booking'});
    setConfirmed(selected);setConfirmedMeet(typeof result.meetUrl==='string'?result.meetUrl:'');
    setNotificationsQueued(result.notificationQueued===true);
    setSelected(null);form.reset();
@@ -99,7 +111,7 @@ export default function BookingCalendar(){
  // Do not reset confirmation after the availability refresh.
  const [refreshAfterBooking,setRefreshAfterBooking]=useState(0);
  useEffect(()=>{
-  if(!refreshAfterBooking)return;
+  if(isDeployPreview||!refreshAfterBooking)return;
   const controller=new AbortController();
   fetch(bookingAPI+'/api/calendar/availability?week='+encodeURIComponent(week)+'&duration='+duration,{signal:controller.signal,cache:'no-store'})
    .then(r=>r.ok?r.json():null).then(json=>{if(json?.configured)setData(json as Reply);}).catch(()=>{});
@@ -114,11 +126,12 @@ export default function BookingCalendar(){
  },[selected]);
  const previousDisabled=week<=initialWeek();
  const nextDisabled=week>=monday(moveDays(today,45));
+ if(isDeployPreview)return <section className="pfc-preview-link pfc-shell" aria-label="Preview booking access"><div><CalendarDays size={36}/><small>WEBSITE PREVIEW / LIVE BOOKING</small><h1>Book a free 30-minute consultation.</h1><p>To keep the production calendar secure, the preview does not make direct booking requests. Use the established live booking page to see genuine availability. No appointment is booked until you submit and receive confirmation.</p><a className="pfc-preview-book" href={alternateBookingUrl+(topic?'?topic='+encodeURIComponent(topic):'')} target="_blank" rel="noopener noreferrer">View live calendar <ArrowUpRight size={17}/></a><p className="pfc-preview-fallback">No suitable time? Email me your preferred day and time and we can see what works: <a href={'mailto:'+bookingContact+'?subject='+encodeURIComponent('Preferred consultation day and time')}>{bookingContact}</a>.</p></div></section>;
  return <div className="pfc-shell">
   <div className="pfc-topbar"><span className="pfc-booking-url"><Link2 size={14}/> PIETRO FORESTIERI / BOOK A CALL</span><span className="pfc-topbar-right"><ShieldCheck size={14}/> GOOGLE CALENDAR AVAILABILITY</span></div>
   <div className="pfc-layout">
    <aside className="pfc-info">
-    <div className="pfc-identity"><img src="https://i.ibb.co/vvqkpWh8/trigosatconsulting.png" alt="Trigosat Consulting" onError={e=>{e.currentTarget.style.display='none';}}/><div><strong>Pietro Forestieri</strong><small>Project Management · AI · Real Estate</small><span><i/> Based in New York City</span></div></div>
+    <div className="pfc-identity"><img src="/project-media/trigosat-consulting.webp" alt="Official Trigosat Consulting logo" width={78} height={78}/><div><strong>Pietro Forestieri</strong><small>Project Management · AI · Real Estate</small><span><i/> Based in New York City</span></div></div>
     <div className="pfc-intro"><small>COMPLIMENTARY ONLINE CONSULTATION</small><h1>Your free consultation<span>.</span></h1><p>Tell me what you're building or where your business needs better systems. We'll explore practical next steps together — with no obligation.</p></div>
     <div className="pfc-config"><span className="pfc-duration-title">CALL DURATION</span><div className="pfc-duration-fixed"><Clock3 size={18}/> <strong>30 MINUTES</strong><span>COMPLIMENTARY</span></div></div>
     <div className="pfc-config"><label htmlFor="pfc-timezone">SHOW TIMES IN</label><div className="pfc-zone-select"><Globe2 size={18}/><select id="pfc-timezone" value={zone} onChange={e=>setZone(e.target.value)}>{zones.map(item=><option value={item.id} key={item.id}>{zoneLabel(item.id)}</option>)}</select><ChevronDown size={17}/></div></div>
@@ -141,7 +154,7 @@ export default function BookingCalendar(){
        {status==='ready'&&mobileSlots.length===0&&<div className="pfc-mobile-empty">No availability on this date. Choose another day above.</div>}
        {status==='ready'&&mobileSlots.map(slot=><button type="button" key={slot.start} disabled={!slot.available}
         className={'pfc-mobile-slot'+(slot.available?' is-free':' is-busy')+(selected?.start===slot.start?' is-selected':'')}
-        onClick={()=>{setSelected(slot);setConfirmed(null);setFeedback('');}}
+        onClick={()=>{trackAcquisition('booking_slot_selected',{section:'booking'});setSelected(slot);setConfirmed(null);setFeedback('');}}
         aria-label={(slot.available?'Select ':slot.reserved?'Reserved: ':'Busy: ')+readable(slot.start,zone)}
         aria-pressed={selected?.start===slot.start}>
         <Clock3 size={15}/><span>{timeLabel(slot.start,zone)}</span><small>{slot.available?'30 MIN':slot.reserved?'RESERVED':'BUSY'}</small>
@@ -162,7 +175,7 @@ export default function BookingCalendar(){
         const busy=slot&&!slot.available;
         const possible=slot?.available&&status==='ready';
         return <div className="pfc-slot-container" key={day+'-'+min}>
-         <button type="button" disabled={!possible} title={possible?readable(slot.start,zone):busy?(slot.reserved?'Reserved working time':'Busy / unavailable'):'Not available'} aria-label={(possible?'Book ':'Unavailable: ')+day+' '+clock(min)} aria-pressed={active} onClick={()=>{if(slot){setSelected(slot);setConfirmed(null);setFeedback('');}}} className={'pfc-time-slot'+(possible?' is-free':' is-unavailable')+(active?' is-selected':'')}>
+         <button type="button" disabled={!possible} title={possible?readable(slot.start,zone):busy?(slot.reserved?'Reserved working time':'Busy / unavailable'):'Not available'} aria-label={(possible?'Book ':'Unavailable: ')+day+' '+clock(min)} aria-pressed={active} onClick={()=>{if(slot){trackAcquisition('booking_slot_selected',{section:'booking'});setSelected(slot);setConfirmed(null);setFeedback('');}}} className={'pfc-time-slot'+(possible?' is-free':' is-unavailable')+(active?' is-selected':'')}>
           {status==='loading'?<span className="pfc-skeleton"/>:possible?<>{timeLabel(slot.start,zone)}</>:busy?<span className="pfc-busy">{slot.reserved?'Reserved':'Busy'}</span>:<span className="pfc-dash">—</span>}
          </button>
         </div>;
@@ -174,13 +187,14 @@ export default function BookingCalendar(){
     {status==='error'&&<div className="pfc-system-note is-error" role="alert"><div><strong>Calendar currently unavailable</strong><p>{feedback} <Link to="/contact">Send a message instead.</Link></p></div></div>}
     {status==='ready'&&!selected&&!confirmed&&<p className="pfc-calendar-hint"><CheckCircle2 size={16}/> Only available slots are selectable. Select a time to continue.</p>}
     {selected&&<div className="pfc-confirm-card" id="pfc-confirm-form"><div className="pfc-confirm-head"><div><small>STEP 02 / YOUR DETAILS</small><strong>{readable(selected.start,zone)} · {duration} min</strong></div><button onClick={()=>setSelected(null)} type="button" aria-label="Cancel selected time">Change time</button></div>
-      <form onSubmit={onConfirm}><div className="pfc-fields"><label>YOUR NAME<input name="name" autoComplete="name" required maxLength={100}/></label><label>EMAIL ADDRESS<input name="email" type="email" autoComplete="email" required maxLength={200}/></label><label>COMPANY (OPTIONAL)<input name="company" autoComplete="organization" maxLength={120}/></label><label>TOPIC (OPTIONAL)<input name="notes" placeholder="What would you like to discuss?" maxLength={800}/></label></div><div className="pfc-trap" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div><p className="pfc-privacy">Your details are used to arrange this call and are stored with the calendar event. Read the <Link to="/privacy">Privacy Policy</Link> and <Link to="/terms">Terms of Use</Link>.</p><button type="submit" className="pfc-book-cta" disabled={sending}>{sending?<><LoaderCircle className="pfc-spin" size={17}/> Confirming...</>:<>CONFIRM INTRO CALL <ArrowUpRight size={18}/></>}</button></form>
+      <form onSubmit={onConfirm}><div className="pfc-fields"><label>YOUR NAME<input name="name" autoComplete="name" required maxLength={100}/></label><label>EMAIL ADDRESS<input name="email" type="email" autoComplete="email" required maxLength={200}/></label><label>COMPANY (OPTIONAL)<input name="company" autoComplete="organization" maxLength={120}/></label><label>TOPIC (OPTIONAL)<input key={topic} name="notes" defaultValue={prefilledTopic} placeholder="What would you like to discuss?" maxLength={800}/></label></div><div className="pfc-trap" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div><p className="pfc-privacy">Your details are used to arrange this call and are stored with the calendar event. Read the <Link to="/privacy">Privacy Policy</Link> and <Link to="/terms">Terms of Use</Link>.</p><button type="submit" className="pfc-book-cta" disabled={sending}>{sending?<><LoaderCircle className="pfc-spin" size={17}/> Confirming...</>:<>CONFIRM INTRO CALL <ArrowUpRight size={18}/></>}</button></form>
     </div>}
     {confirmed&&<div className="pfc-booking-success" role="status"><CalendarCheck size={29}/><div><strong>Appointment confirmed</strong><p>{readable(confirmed.start,zone)} · {duration} minutes.</p>
      {confirmedMeet?<a className="pfc-meet-link" href={confirmedMeet} rel="noopener noreferrer" target="_blank"><Video size={18}/> JOIN GOOGLE MEET <ArrowUpRight size={16}/></a>:<p>Google Meet setup is pending. Video details will be arranged separately.</p>}
      <p>{notificationsQueued?'Confirmation emails are queued for you and the organizer. A reminder is scheduled around 15 minutes before your call.':'Automated email notifications are not enabled yet. Please save your appointment details.'}</p>
     </div></div>}
     {feedback&&!confirmed&&selected&&<p className="pfc-booking-error" role="alert">{feedback}</p>}
+    <div className="pfc-availability-fallback"><strong>No suitable time?</strong><p>Email me your preferred day and time and we can see what works.</p><a href={'mailto:'+bookingContact+'?subject='+encodeURIComponent('Preferred consultation day and time')}>{bookingContact} <ArrowUpRight size={15}/></a></div>
    </section>
   </div>
  </div>;

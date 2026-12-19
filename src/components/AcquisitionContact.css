@@ -1,0 +1,32 @@
+/* Contact page: match the navy, teal and gold visual system without changing the Formspree logic. */
+.acq-contact-page{font-family:Manrope,'DM Sans',system-ui,sans-serif;background:#0b1424;color:#f4f9fc;min-height:calc(100vh - 80px)}
+.acq-contact-page *{box-sizing:border-box}
+.acq-contact-page .page-head{background:radial-gradient(ellipse at 80% 25%,#1a3c55,#0c1728 65%);padding-top:clamp(90px,9vw,135px);padding-bottom:clamp(45px,5vw,70px);max-width:none;width:100%;padding-left:max(26px,calc((100% - 1250px)/2));padding-right:max(26px,calc((100% - 1250px)/2));margin:0}
+.acq-contact-page .page-head .eyebrow{color:#97e9e5;font-weight:800;letter-spacing:.1em;font-size:12px}
+.acq-contact-page .page-head h1{font-size:clamp(37px,5vw,68px);line-height:1.12;color:#f5fbfd;letter-spacing:-.055em;margin:18px 0}
+.acq-contact-page .page-head h1 em{color:#92e8e5;font-style:normal}
+.acq-contact-page .page-head p{font-size:16px;line-height:1.78;color:#c8dbe7;max-width:700px}
+.acq-contact-page>.services{background:#0b1424;padding:70px 0 95px}
+.acq-contact-page .contact-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(30px,5vw,80px);align-items:start}
+.acq-contact-page .contact-grid>div:first-child{border:1px solid #39566c;border-radius:16px;padding:clamp(25px,3vw,42px);background:radial-gradient(circle at 70% 0,#1b3f51,#132338 65%)}
+.acq-contact-page .contact-grid h2{font-size:clamp(29px,3.2vw,42px);line-height:1.16;letter-spacing:-.045em;color:#f5fbfd}
+.acq-contact-page .contact-grid h2 .dot{color:#80e4dd}
+.acq-contact-page .contact-grid>div:first-child>p{font-size:15px;line-height:1.78;color:#d1e0ea}
+.acq-contact-page .contact-place{display:flex;align-items:center;gap:9px;color:#e0f0f5!important}
+.acq-contact-page .acq-contact-email,.acq-contact-page .pf-contact-book-link{display:flex;align-items:center;gap:9px;color:#a0f4e9;font-weight:800;font-size:13px;line-height:1.6;text-decoration:none;overflow-wrap:anywhere;margin-top:20px}
+.acq-contact-page .acq-contact-email:hover,.acq-contact-page .pf-contact-book-link:hover{color:#fff}
+.acq-contact-page .pf-contact-selected-context{color:#d7edf4!important;border:1px solid #407e8b;background:#15394c;padding:15px;border-radius:9px}
+.acq-contact-page .contact-grid form{padding:clamp(25px,3vw,41px);border:1px solid #46637a;background:#13253a;border-radius:16px;box-shadow:0 25px 50px #010a176b}
+.acq-contact-page .contact-grid form .two{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.acq-contact-page .contact-grid form label{display:flex;flex-direction:column;gap:9px;margin-bottom:20px;font-size:12px;font-weight:800;color:#dae9ef;letter-spacing:.04em}
+.acq-contact-page .contact-grid form input,.acq-contact-page .contact-grid form select,.acq-contact-page .contact-grid form textarea{display:block;width:100%;min-width:0;box-sizing:border-box;padding:14px 15px;border-radius:9px;border:1px solid #648097;background:#0c1c30;color:#f6fbfe;font-family:inherit;font-size:15px;line-height:1.5;min-height:48px;outline:none}
+.acq-contact-page .contact-grid form textarea{min-height:165px;resize:vertical}
+.acq-contact-page .contact-grid form input::placeholder,.acq-contact-page .contact-grid form textarea::placeholder{color:#afc0cf}
+.acq-contact-page .contact-grid form select option{background:#13253a;color:#f6fbfd}
+.acq-contact-page .contact-grid form :is(input,select,textarea):focus-visible{border-color:#a1f3eb;outline:2px solid #7ae7e0;outline-offset:1px}
+.acq-contact-page .pf-contact-form-context,.acq-contact-page .form-note{font-size:12px;color:#c2d5df;line-height:1.7}
+.acq-contact-page .contact-grid form button.btn.primary{border:1px solid #95eee5;background:#8cece4;color:#092831!important;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:11px;padding:14px 22px;min-height:52px;font-size:13px;font-weight:850;cursor:pointer;box-shadow:0 10px 25px #56cbd522}
+.acq-contact-page .contact-grid form button.btn.primary:disabled{opacity:.6;cursor:wait}
+.acq-contact-page .form-note.is-error{color:#ffb9ac}
+@media(max-width:900px){.acq-contact-page .contact-grid{grid-template-columns:1fr}.acq-contact-page .contact-grid>div:first-child{padding:25px}.acq-contact-page>.services{padding:40px 0 75px}}
+@media(max-width:560px){.acq-contact-page .page-head{padding-left:20px;padding-right:20px}.acq-contact-page .contact-grid form .two{grid-template-columns:1fr;gap:0}.acq-contact-page .contact-grid form{padding:22px}.acq-contact-page .contact-grid{width:calc(100% - 30px)}.acq-contact-page .page-head p{font-size:15px}}
