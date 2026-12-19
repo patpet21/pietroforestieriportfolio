@@ -88,3 +88,15 @@
 @media(prefers-reduced-motion:reduce){
  .pf-super-sidebar,.pf-nav-backdrop,.pf-rail-link,.pf-rail-expand,.pf-sidebar-item,.pf-shell-contact{transition:none!important;animation:none!important}
 }
+
+
+/* 2026 client-acquisition refresh: clearer typographic identity while final logo is unconfirmed. */
+.pf-shell-header{background:#0c1726f5;border-bottom-color:#33475f;box-shadow:0 12px 28px #0207127d}
+.pf-shell-brand .pf-brand-text{padding-left:0}
+.pf-shell-brand .pf-brand-text strong{font:800 clamp(12px,1vw,15px)/1.25 Manrope,system-ui,sans-serif;letter-spacing:.06em;color:#f0f8fd}
+.pf-shell-brand .pf-brand-text small{font:700 10px/1.45 Manrope,system-ui,sans-serif;letter-spacing:.04em;color:#bcd6e4}
+.pf-shell-contact{background:#123f4b;border:1px solid #80e4e5;color:#e7fcfd;border-radius:8px;font-size:11px;min-height:43px}
+.pf-shell-contact svg{color:#90efeb}
+.pf-shell-contact:hover{background:#175764;border-color:#a7ffff}
+.pf-header-links a{font-size:13px!important}
+@media(max-width:760px){.pf-shell-brand .pf-brand-text strong{font-size:12px}.pf-shell-brand .pf-brand-text small{font-size:8px}.pf-shell-contact{padding:10px;font-size:10px}}
