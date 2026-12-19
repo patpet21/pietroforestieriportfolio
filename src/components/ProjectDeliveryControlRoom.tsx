@@ -139,7 +139,7 @@ export default function ProjectDeliveryControlRoom(){
  const forecastBudget=scenario==='delay'?94500:scenario==='recovery'?92000:90000;
  const hoursSaved=Math.max(0,weekly*(manual-assisted)/60);
  const select=(index:number)=>{setPlaying(false);setActive(index);setProgress(index);if(index===4)setOutput('wbs');if(index===5)setOutput('gantt');if(index===7)setOutput('milestones');};
- const chooseScenario=(next:Scenario)=>{setPlaying(false);setScenario(next);setMode('manager');setOutput('gantt');setActive(5);};
+ const chooseScenario=(next:Scenario)=>{setPlaying(false);setScenario(next);setMode('manager');setOutput('gantt');setActive(5);setProgress(5);};
  const reset=()=>{setPlaying(false);setActive(0);setProgress(0);setScenario('baseline');setMode('editor');setOutput('gantt');};
  const run=()=>{setActive(0);setProgress(0);setPlaying(true);setMode('execution');};
  useEffect(()=>{
@@ -156,8 +156,8 @@ export default function ProjectDeliveryControlRoom(){
    <header className="pdc-hero">
     <div className="pdc-hero-copy">
      <div className="pdc-kicker"><span/> AI + PM + OPERATIONS WORKFLOW <i/></div>
-     <h2 id="pdc-main-title">From Request to <span>Accountable Delivery.</span></h2>
-     <p>See how incoming requests can be structured, reviewed, planned and tracked — with automation supporting the work and people approving the important decisions.</p>
+     <h2 id="pdc-main-title">Stop chasing updates.<br/><span>See every moving part.</span></h2>
+     <p>When requests, vendors, schedules and costs live in separate tools, work falls through the cracks. I help connect those steps into one operating process, with clear owners and real decision points.</p>
      <div className="pdc-hero-subnote"><Info size={15}/> Interactive concept · Fictional renovation example · No live system connected</div>
     </div>
     <BuildingWireframe/>
@@ -166,6 +166,11 @@ export default function ProjectDeliveryControlRoom(){
    <nav className="pdc-phase-nav" aria-label="Project delivery phases">
     {phases.map(p=>{const PhaseIcon=p.icon;return <button type="button" key={p.label} onClick={()=>select(p.step)} className={active===p.step?'is-current':''} aria-pressed={active===p.step}><PhaseIcon size={18}/>{p.label}</button>;})}
    </nav>
+
+   <div className="pdc-actionbar">
+    <div className="pdc-action-caption"><strong>TRY AN INTERACTIVE PROJECT SCENARIO</strong><span>Change a constraint and see the schedule and cost forecast respond.</span></div>
+    <div className="pdc-action-buttons"><button type="button" className="pdc-run" onClick={playing?()=>setPlaying(false):run}>{playing?<Pause size={17}/>:<Play size={17}/>} {playing?'Pause':'Run Workflow'}</button><button type="button" className={scenario==='delay'?'pdc-warn active':'pdc-warn'} onClick={()=>chooseScenario('delay')}><AlertTriangle size={17}/> Introduce +5-day delay</button><button type="button" disabled={scenario!=='delay'} onClick={()=>chooseScenario('recovery')}><TimerReset size={17}/> Review recovery</button><button type="button" className="pdc-reset" onClick={reset} aria-label="Reset demonstration"><RotateCcw size={17}/></button></div>
+   </div>
 
    <div className="pdc-workspace">
     <div className="pdc-workspace-main">
@@ -177,13 +182,12 @@ export default function ProjectDeliveryControlRoom(){
       </div>
       {mode==='manager'&&<div className="pdc-mode-notice"><Gauge size={15}/> MANAGER VIEW <span>Schedule {forecast} days · Forecast {currency(forecastBudget)} · {scenario==='delay'?'Delay requires a decision':scenario==='recovery'?'Recovery under PM review':'Baseline on track'}</span></div>}
       {mode==='execution'&&<div className="pdc-mode-notice"><Play size={15}/> EXECUTION VIEW <span>{playing?'Simulating workflow progression':'Select a node or press Run Workflow to review the sequence'}</span></div>}
-      <div className="pdc-flow-scroll" tabIndex={0} aria-label="Horizontally scrollable eight-node workflow">
+      <div className="pdc-flow-scroll" tabIndex={0} aria-label="Interactive eight-node workflow">
        <div className="pdc-flow-canvas">
-        <div className="pdc-groups" aria-hidden="true"><span>AUTOMATION</span><span>HUMAN CHECKPOINT</span><span>PROJECT CONTROL</span><span>DELIVERABLES</span></div>
-        <div className="pdc-flow-line" aria-hidden="true"/>
+        
         <div className="pdc-flow-nodes">
          {steps.map((s,i)=>{const NodeIcon=s.icon;return <button type="button" key={s.id} className={'pdc-flow-node '+(active===i?'is-selected ':'')+(i<=progress?'is-passed ':'')+(s.id==='approval'?'human ':'')} onClick={()=>select(i)} aria-pressed={active===i}>
-          <NodeIcon size={25} strokeWidth={1.6}/><strong>{s.name}</strong><small>{String(i+1).padStart(2,'0')}</small><i/>
+          <small>{String(i+1).padStart(2,'0')}</small><span className="pdc-node-core"><NodeIcon size={29} strokeWidth={1.7}/></span><strong>{s.name}</strong><em>{s.group}</em><i/>
          </button>;})}
         </div>
        </div>
@@ -233,11 +237,6 @@ export default function ProjectDeliveryControlRoom(){
     <div><Wallet size={27}/><span><small>Cost forecast</small><strong>{currency(forecastBudget)}</strong><em>{costChange?'+'+currency(costChange)+' vs baseline':'Within baseline'}</em></span></div>
     <div><TrendingUp size={27}/><span><small>Current phase</small><strong>{scenario==='baseline'?'Design & Permits':scenario==='delay'?'Schedule exception':'Recovery review'}</strong><em>Illustrative project status</em></span></div>
     <div><AlertTriangle size={27}/><span><small>Open risks</small><strong>{scenario==='baseline'?3:scenario==='delay'?4:3}</strong><em>{scenario==='delay'?'One additional issue flagged':'Sample risk register'}</em></span></div>
-   </div>
-
-   <div className="pdc-actionbar">
-    <div className="pdc-action-caption"><strong>TRY AN INTERACTIVE PROJECT SCENARIO</strong><span>Change a constraint and see the schedule and cost forecast respond.</span></div>
-    <div className="pdc-action-buttons"><button type="button" className="pdc-run" onClick={playing?()=>setPlaying(false):run}>{playing?<Pause size={17}/>:<Play size={17}/>} {playing?'Pause':'Run Workflow'}</button><button type="button" className={scenario==='delay'?'pdc-warn active':'pdc-warn'} onClick={()=>chooseScenario('delay')}><AlertTriangle size={17}/> Introduce +5-day delay</button><button type="button" disabled={scenario!=='delay'} onClick={()=>chooseScenario('recovery')}><TimerReset size={17}/> Review recovery</button><button type="button" className="pdc-reset" onClick={reset} aria-label="Reset demonstration"><RotateCcw size={17}/></button></div>
    </div>
 
    <div className="pdc-business">
